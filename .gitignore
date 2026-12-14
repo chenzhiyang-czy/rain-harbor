@@ -1,0 +1,15 @@
+# Blender autosaves and tool state
+*.blend[0-9]*
+*.blend@
+*.blend~
+*.blendtmp
+*.pyc
+__pycache__/
+.DS_Store
+.venv/
+.env
+.env.*
+/checks/
+/renders/*
+!/renders/RainHarbor.png
+!/renders/Detail.png
