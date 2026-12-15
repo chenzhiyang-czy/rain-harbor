@@ -79,7 +79,7 @@ func _ready() -> void:
 	add_child(_music)
 	_mix()
 	_music.volume_db = -55.0
-	if not instant:
+	if not instant and DisplayServer.get_name() != "headless":
 		_music.play()
 		_volume(-4.0,1.5)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
