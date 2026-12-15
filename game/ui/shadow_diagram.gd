@@ -11,6 +11,7 @@ const Y_SCALE := 18.0
 const DECK := 133.0
 const AXIS := 265.0
 
+var mirror := false
 var _stage := 0
 
 
@@ -40,7 +41,10 @@ func _draw() -> void:
 	var ratio := minf(size.x / FRAME.x, size.y / FRAME.y)
 	if ratio <= 0.0:
 		return
-	draw_set_transform((size - FRAME * ratio) * 0.5, 0.0, Vector2.ONE * ratio)
+	var offset := (size - FRAME * ratio) * 0.5
+	if mirror:
+		offset.x += FRAME.x * ratio
+	draw_set_transform(offset, 0.0, Vector2(-ratio if mirror else ratio,ratio))
 	var target: Vector2 = BRIDGE.FIRST if _stage == 0 else BRIDGE.SECOND
 	var gap_center := _x((target.x + target.y) / 2.0)
 	var panel_y := DECK - BRIDGE.SLAB.y * Y_SCALE

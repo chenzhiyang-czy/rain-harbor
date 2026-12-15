@@ -12,6 +12,9 @@ const IVORY := Color("fff7e8")
 const SOFT := Color("c1d0d4")
 const LINE := Color(0.77,0.85,0.86,0.21)
 
+var hosted := false
+var reverse := false
+var location := "雨  港     /     17 号栈桥"
 var cover: Texture2D
 var page := ""
 var paused := false
@@ -215,19 +218,19 @@ func _opening() -> void:
 
 
 func _paused() -> void:
-	_mast(111,"雨  港     /     17 号栈桥")
+	_mast(111,location)
 	_text(_menu,"已暂停",105,153,380,88,61,IVORY,_serif)
 	_button(_menu,"Resume","继续游戏",110,289,264,50,"lead","",_start)
 	_button(_menu,"Guide","玩法与操作",110,345,264,50,"nav","",_switch.bind("guide"))
 	_button(_menu,"Options","偏好设置",110,401,264,50,"nav","",_switch.bind("options"))
 	_line(110,474,162)
 	_button(_menu,"Restart","重新开始",110,491,264,47,"nav","",_switch.bind("restart"))
-	_button(_menu,"Leave","返回开场",110,542,264,47,"nav","",_switch.bind("leave"))
+	_button(_menu,"Leave","返回首页" if hosted else "返回开场",110,542,264,47,"nav","",_switch.bind("leave"))
 	_button(_menu,"Quit","退出游戏",110,593,264,47,"nav","",_switch.bind("quit"))
 
 
 func _spread() -> void:
-	_mast(111,"雨  港     /     17 号栈桥")
+	_mast(111,location)
 	_text(_menu,"已暂停" if paused else "设置",105,153,350,88,61,IVORY,_serif)
 	var guide := _button(_menu,"Guide","玩法与操作",111,294,238,52,"row","guide",_switch.bind("guide"))
 	var options := _button(_menu,"Options","偏好设置",111,356,238,52,"row","controls",_switch.bind("options"))
@@ -244,6 +247,7 @@ func _spread() -> void:
 func _guide() -> void:
 	_text(_menu,"用影子搭桥",482,77,590,58,37,IVORY,_serif)
 	var diagram := Diagram.new()
+	diagram.mirror = reverse
 	diagram.set_stage(_checkpoint)
 	_paste(_menu,diagram,537,148,565,185)
 	_text(_menu,"移动吊灯，让悬板的影子接上缺口。边缘变成青绿色时，就能踏上影子。",485,345,754,30,17,IVORY)
@@ -341,12 +345,14 @@ func _sync() -> void:
 
 
 func _confirmation() -> void:
-	var action: String = {"quit":"退出游戏","restart":"重新开始","leave":"返回开场"}[page]
+	var action: String = {"quit":"退出游戏","restart":"重新开始","leave":"返回首页" if hosted else "返回开场"}[page]
 	var title := _text(_menu,action+"？",210,207,860,78,48,IVORY,_serif)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var note := "当前进度将会重置。" if paused else "下次进入时会保留你的偏好设置。"
 	if not paused and not prefs.save_ok:
 		note = "本次更改的设置未能保存。"
+	if paused and hosted and page != "restart":
+		note = "下次可从最近的平台继续。"
 	var subtitle := _text(_menu,note,250,300,780,43,18,SOFT)
 	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_button(_menu,"Cancel","取消",480,391,139,54,"lead","",back)
