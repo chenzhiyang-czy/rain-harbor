@@ -13,6 +13,8 @@ boot_splash/bg_color=Color(0.016, 0.03, 0.05, 1)
 boot_splash/show_image=false
 run/max_fps=90
 
+config/custom_user_dir_name.windows="BorrowedShadows"
+
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720

@@ -1,5 +1,6 @@
 extends "res://ui/play_hud.gd"
 ## Root menu. A level only exists while it is previewed or being played.
+const Level := preload("res://scenes/rain_harbor/harbor.tscn")
 const Lake := preload("res://home/lake.gdshader")
 const Still := preload("res://home/moonlit_lake.png")
 const Flock := preload("res://home/flight.gd")
@@ -380,7 +381,7 @@ func _discard_level() -> void:
 
 func _prepare_map() -> void:
 	var map_id: String = MAPS[selected].id
-	level = load("res://scenes/rain_harbor/harbor.tscn").instantiate()
+	level = Level.instantiate()
 	level.hosted = true
 	level.map_id = map_id
 	level.progress = progress
