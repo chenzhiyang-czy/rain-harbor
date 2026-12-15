@@ -4,6 +4,7 @@ const World := preload("res://scenes/rain_harbor/environment.gd")
 const Bridge := preload("res://scenes/rain_harbor/bridge.gd")
 const Walker := preload("res://core/walker.gd")
 const Weather := preload("res://weather/weather.gd")
+const Preferences := preload("res://core/preferences.gd")
 const Hud := preload("res://ui/play_hud.gd")
 const Sound := preload("res://audio/sound.gd")
 const SPAWN := Vector3(-0.23,0.025,6.21)
@@ -22,10 +23,8 @@ var sound: Sound
 var inspecting := false
 var started := false
 var stopped := false
-var muted := false
+var prefs := Preferences.new()
 var drag := false
-var notice := ""
-var ttl := 0.0
 var marker: MeshInstance3D
 var _was_sliding := false
 var _latched_direction := 0.0
@@ -54,8 +53,13 @@ func _ready() -> void:
 		weather.setup(player.camera)
 		hud = Hud.new()
 		sound = Sound.new()
+		hud.prefs = prefs
+		hud.cover = preload("res://scenes/rain_harbor/opening.jpg")
+		hud.command.connect(_command)
 		add_child(hud)
 		add_child(sound)
+		prefs.changed.connect(_apply_preferences)
+		prefs.load_saved()
 		player.stepped.connect(sound.step)
 		player.flashlight_changed.connect(func(_on: bool): sound.toggle_light())
 		_refresh()
@@ -93,7 +97,7 @@ func _update_input() -> void:
 	bridge.show_rays(inspecting)
 	if not testing:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if player.active and not inspecting else Input.MOUSE_MODE_VISIBLE
-		sound.set_muted(muted or stopped)
+		sound.set_muted(prefs.muted or stopped or not started)
 	_refresh()
 
 
@@ -107,15 +111,15 @@ func _view(side: bool) -> void:
 	_update_input()
 
 
-func _notify(text: String, duration := 2.2) -> void:
-	notice = text
-	ttl = duration
+func _notify(text: String, success := false) -> void:
+	if not testing:
+		hud.show_event(text,success)
 
 
 func _respawn() -> void:
 	var spawn: Vector3 = [RETRY,MIDDLE,EXIT][checkpoint]
 	player.teleport(spawn,0,-0.21)
-	_notify("落水了，已回到最近的平台")
+	_notify("已返回落脚点")
 	_view(false)
 
 
@@ -126,7 +130,8 @@ func restart() -> void:
 	bridge.set_depth(Bridge.CENTER)
 	player.teleport(SPAWN,-0.023,-0.065)
 	player.set_flashlight(false)
-	ttl = 0.0
+	if not testing:
+		hud.clear_event()
 	_view(false)
 	begin()
 
@@ -154,12 +159,12 @@ func _physics_process(delta: float) -> void:
 		var z := -player.position.z
 		if checkpoint == 0 and z > 8.61 and z < 10.16:
 			checkpoint = 1
-			_notify("中间平台已到达，移灯搭出下一段",2.5)
+			_notify("已到达中间平台")
 			if not testing:
 				sound.interact()
 		elif checkpoint == 1 and z > 14.92 and z < 18.21:
 			checkpoint = 2
-			ttl = 0.0
+			_notify("已抵达对岸",true)
 			if not testing:
 				sound.complete()
 	if _last_link != bridge.link:
@@ -169,8 +174,6 @@ func _physics_process(delta: float) -> void:
 	marker.position = player.position + Vector3.UP * 0.09
 	if inspecting:
 		marker.position.z = minf(marker.position.z,-1.0)
-	ttl = maxf(0.0,ttl-delta)
-	_refresh()
 
 
 func _settle() -> void:
@@ -181,95 +184,88 @@ func _settle() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and started and not testing:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and started and not stopped and not testing:
 		stopped = true
 		drag = false
 		_update_input()
 
 
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo:
-		var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
-		if key == KEY_ESCAPE:
-			if not started:
-				get_tree().quit()
-				return
-			stopped = not stopped
+func _apply_preferences() -> void:
+	player.apply_preferences(prefs.sensitivity,prefs.bob)
+	if not testing:
+		sound.set_volume(prefs.volume)
+		sound.set_muted(prefs.muted or stopped or not started)
+
+
+func _command(action: String) -> void:
+	match action:
+		"start":
+			begin()
+		"pause":
+			stopped = true
 			drag = false
 			_update_input()
-			return
-		if key == KEY_M:
-			muted = not muted
-			_update_input()
-			return
-		if key == KEY_R and started:
+		"restart":
 			restart()
-			return
-		if key == KEY_ENTER:
-			begin()
-			return
-		if key == KEY_SPACE:
-			if not started or stopped:
-				begin()
-			_view(not inspecting)
-			return
-		if key == KEY_H and not testing:
-			hud.visible = not hud.visible
-		if key == KEY_X and stopped:
+		"leave":
+			started = false
+			stopped = false
+			_was_sliding = false
+			_latched_direction = 0.0
+			checkpoint = 0
+			bridge.set_depth(Bridge.CENTER)
+			player.teleport(SPAWN,-0.023,-0.065)
+			player.set_flashlight(false)
+			hud.hud_hidden = false
+			hud.clear_event()
+			_view(false)
+		"quit":
 			get_tree().quit()
+
+
+func _input(event: InputEvent) -> void:
+	if not testing and event is InputEventMouse:
+		hud.pointer_used()
+	if event is InputEventKey and event.pressed and not event.echo:
+		var key: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+		if not testing and hud.handle_menu_key(key):
+			get_viewport().set_input_as_handled()
 			return
+		if not started or stopped:
+			return
+		match key:
+			KEY_M:
+				prefs.update("muted",not prefs.muted)
+			KEY_R:
+				if not testing:
+					hud.confirm_restart()
+			KEY_SPACE:
+				_view(not inspecting)
+			KEY_H:
+				if not testing:
+					hud.hud_hidden = not hud.hud_hidden
+					_refresh()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not started or stopped:
+		return
 	if event is InputEventMouseButton:
-		if event.button_index == MOUSE_BUTTON_LEFT:
-			if not started or stopped:
-				if event.pressed:
-					begin()
-				return
-			if inspecting:
-				drag = event.pressed
-				if not drag:
-					_settle()
-		elif event.pressed and started and not stopped:
+		if event.button_index == MOUSE_BUTTON_LEFT and inspecting:
+			drag = event.pressed
+			if not drag:
+				_settle()
+		elif event.pressed:
 			if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				bridge.set_depth(bridge.depth + 0.24)
 			elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
 				bridge.set_depth(bridge.depth - 0.24)
-	if event is InputEventMouseMotion and drag and inspecting and not stopped:
+	if event is InputEventMouseMotion and drag and inspecting:
 		bridge.set_depth(bridge.depth + event.relative.x*18.5/get_viewport().get_visible_rect().size.x)
 
 
 func _refresh() -> void:
 	if testing or not hud.is_inside_tree():
 		return
-	var title := "雨港     /     17 号栈桥      ·      %s" % ["第一段","第二段","通过"][checkpoint]
-	var goal := ["让影子接上中间平台","把影子移到另一侧","已抵达对岸"][checkpoint] as String
-	var detail := ""
-	var linked := checkpoint < 2 and bridge.link == checkpoint+1
-	if linked:
-		detail = "影子已连通，沿着暗面走过去"
-	elif checkpoint < 2:
-		if checkpoint == 0:
-			detail = "按住 E 移灯，让影子靠近这一岸" if bridge.depth < 12.42 else "灯移远了，按 Q 往回调"
-		else:
-			detail = "按住 Q 往回移灯，影子就会伸向对岸" if bridge.depth > 6.21 else "按 E 微调，让影子接上平台"
-	else:
-		detail = "两段断桥都已通过。按 R 可以重试"
-	var keys := "W A S D   行走       Q / E   移灯       空格   侧视       F   手电       Esc   暂停"
-	var tag := ("手电已开      " if player.flashlight_on else "") + ("已静音" if muted else "")
-	var overlay := ""
-	if inspecting:
-		keys = "拖动鼠标或按 Q / E 移灯          空格   返回行走          Esc   暂停"
-		if linked:
-			detail = "桥已接好，按空格回到第一人称"
-	if ttl > 0 and not inspecting:
-		detail = notice
-	if not started:
-		goal = "用影子搭桥"
-		overlay = "单击开始"
-		detail = "移动吊灯，用同一片影子越过两处缺口"
-		keys = "空格   侧视调灯        Q / E   移灯        W A S D   行走"
-	elif stopped:
-		overlay = "已暂停"
-		detail = "单击或按 Esc 继续"
-		keys = "R   重新开始        M   声音        H   隐藏界面        X   退出"
-		hud.visible = true
-	hud.set_status(title,goal,tag,keys,detail,overlay,linked,not inspecting)
+	var page := "title" if not started else ("pause" if stopped else "play")
+	hud.set_view(page,checkpoint,inspecting)
