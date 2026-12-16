@@ -95,3 +95,16 @@ done
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 RainHarbor.blend -P scripts/export_level.py
 blender -b --factory-startup --disable-autoexec --python-exit-code 1 RainHarbor.blend -P scripts/render_opening.py
 ```
+
+## 雨港实时画面对照
+
+同一机位，分辨率 1280 × 720。两列均由 Godot 实时渲染，雨丝和海浪的瞬间位置可能不同。
+
+| 原版 | 0.3.2 |
+| --- | --- |
+| ![栈桥](../docs/harbor/pier.png) | ![湿木板反射](../docs/harbor/pier-after.png) |
+| ![值班室](../docs/harbor/shed.png) | ![旧漆与渔具](../docs/harbor/shed-after.png) |
+
+在仓库根目录运行 `godot --path game --script res://tests/harbor_views.gd --resolution 1280x720 --audio-driver Dummy`，四个机位输出到 `checks/polish/`。
+
+反射相机只绘制指定景物，按横纵各半分辨率运行，最大宽度 832 像素。侧视关闭反射以保持投影轮廓清楚。体积雾只在 Forward+ 下开启。
