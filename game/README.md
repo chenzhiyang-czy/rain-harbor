@@ -1,12 +1,14 @@
-# 雨港场景试玩
+# 《借影》试玩（暂名）
 
-移动吊灯，把悬板的影子借来走两次。第一次从起点到中间平台，第二次从中间到对岸。
+从独立的动态首页选择「选择关卡」，点击左下角的「雨港」或「雪岭」切换实时预览。按左右方向键也能切换地图。按右下角「进入游戏」开始。两关都用同一片影子走两次，雪岭的行进方向与雨港相反。
+
+每张地图在本机 `user://map_progress.cfg` 中单独保存最近的安全平台与灯位。预览不会写入进度。若有未完成的记录，首页「继续游戏」会定位到相应地图，点击「进入游戏」后从检查点出发。已通关地图再次进入会从起点重玩。
 
 ![雨港第一人称实机画面](../renders/Playtest.png)
 
 ## 暂停与设置
 
-按 Esc 暂停，在侧视下也能点击右上角暂停图标。玩法页里的图解随检查点切换，偏好设置可调游戏音量、静音、视角灵敏度、镜头起伏和准星。设置保存在本机的 `user://play_preferences.cfg`。返回开场、退出游戏和重新开始均需确认。
+按 Esc 暂停，在侧视下也能点击右上角暂停图标。玩法页里的图解随检查点切换，偏好设置可调游戏音量、静音、视角灵敏度、镜头起伏和准星。设置保存在本机的 `user://play_preferences.cfg`。返回首页、退出游戏和重新开始均需确认。
 
 ![投影示意图与操作表](../renders/Guide.png)
 
@@ -36,25 +38,31 @@ godot --headless --path game --import
 godot --path game
 ```
 
-物理测试会检查两段缺口、移开投影后下落与重生、侧视调灯、从起点用键盘通关以及重新开始。菜单和偏好测试在独立临时文件中验证设置读写。偏好测试会模拟一次写入失败以检查回退逻辑。最后一条命令需要图形环境，会把实际画面写进 `checks/shots/`。
+物理测试会检查两段缺口、移开投影后下落与重生、侧视调灯、从起点用键盘通关以及重新开始。菜单和偏好测试在独立临时文件中验证设置读写。偏好测试会模拟一次写入失败以检查回退逻辑。最后两条命令需要图形环境，会分别把关卡和菜单的实际画面写进 `checks/shots/` 和 `checks/home/frames/`。
 
 ```sh
+godot --headless --path game --script res://tests/home_check.gd
+godot --headless --path game --script res://tests/run_save_check.gd
 godot --headless --path game --script res://tests/bridge_check.gd
+godot --headless --path game --script res://tests/high_pass_check.gd
 godot --headless --path game --script res://tests/menu_check.gd
 godot --headless --path game --script res://tests/preferences_check.gd
 godot --path game --script res://tests/play_views.gd --audio-driver Dummy --resolution 1280x720
+godot --path game --script res://tests/home_views.gd --audio-driver Dummy --resolution 1280x720
 ```
 
 macOS 预设面向 Apple Silicon，本地临时签名。可将对应版本的官方导出模板包中的 `templates/macos.zip` 放到 `checks/tools/macos.zip`，再执行以下命令。
 
 ```sh
 mkdir -p build
-godot --headless --path game --export-release macOS "$PWD/build/Scene Preview.app"
+godot --headless --path game --export-release macOS "$PWD/build/借影.app"
 ```
 
 ## 制作说明
 
-- 开场菜单使用 [render_opening.py](../scripts/render_opening.py) 从 Blender 原稿渲染的 2560 × 1440 近景，Godot 负责雨丝和菜单。进入场景后切换到实时渲染，暂停时保留当前视角。
+- [独立首页](home/main.gd) 使用[月夜湖面原画](home/moonlit_lake.png)。Godot 负责薄雾、飞鸟、提灯亮度、水面反光和镜头切换。两个关卡的预览与正式游玩共用同一份三维场景。
+- [首页主题曲](../scripts/make_menu_theme.py) 和[雪岭山风](../scripts/make_wind.py) 通过脚本合成。脚本依赖 NumPy、SciPy 和 FFmpeg。Godot 可直接使用随仓库提交的 OGG 文件。
+- [雪岭环境](scenes/high_pass/environment.gd) 生成山脊、松林、积雪步道、站房和缆车。单独调试雨港场景时仍可查看 [Blender 低机位开场](../scripts/render_opening.py)。
 
 - [projected_shadow.gd](core/projected_shadow.gd) 把点光源发出的射线沿水平矩形边界延伸到受影平面。渲染和物理共享这个矩形。起点、中央和终点各有独立碰撞，两个缺口都没有固定桥面。
 - [bridge.gd](scenes/rain_harbor/bridge.gd) 定义这个场景的吊灯、悬板与缺口。雨港采用平行水平面，暂未处理任意网格的投影轮廓和动态遮挡。

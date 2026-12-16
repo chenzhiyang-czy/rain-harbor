@@ -1,20 +1,23 @@
-# 影子搭桥玩法原型
+# 借影 · Borrowed Shadows
 
-游戏尚未定名。**雨港是其中一个场景**，仓库名沿用了最初的美术工程名。玩家移动光源，让物体的影子跨过缺口，然后亲自踩着投影走过去。移动灯光后，可走的区域也跟着改变。
+《借影》是暂名。移动吊灯，让悬板的影子跨过缺口，亲自踩着投影走过去。光源移开后，脚下的路也会消失。
 
-## 试玩雨港
+![游戏首页](renders/Home.png)
 
-用 Godot 4.8 打开 [game/project.godot](game/project.godot)，按 F5，选择「进入场景」。按 Esc 暂停，在「玩法与操作」中查看投影图解和按键。游戏界面只在抵达平台、落水和过关时短暂显示反馈。
+## 从首页进入关卡
 
-![17 号栈桥开场菜单，背景由 Blender 单独渲染](renders/Opening.png)
+用 Godot 4.8 打开 [game/project.godot](game/project.godot)，按 F5。点击「选择关卡」，在左下角切换地图。看到想玩的场景后，点击右下角「进入游戏」。
 
-[暂停菜单](renders/Pause.png) · [玩法与操作](renders/Guide.png) · [偏好设置](renders/Preferences.png)
+| 雨港 · 17 号栈桥 | 雪岭 · 索道站 |
+| --- | --- |
+| ![雨港实机预览](renders/MapHarbor.png) | ![雪岭实机预览](renders/MapHighPass.png) |
 
-![侧视图中吊灯、遮挡物与可通行投影的关系](renders/Projection.png)
+两张地图独立保存进度。有未完成的关卡时，可以从「继续游戏」回到相应地图。按 Esc 暂停，在「玩法与操作」里查看图解和按键，或选择「返回首页」换关。
 
-[试玩说明与验证方法](game/README.md) · [项目长期玩法约定](AGENTS.md)
+[暂停菜单](renders/Pause.png) · [玩法图解](renders/Guide.png) · [偏好设置](renders/Preferences.png) · [运行与测试](game/README.md) · [项目长期约定](AGENTS.md)
 
 ## 雨港场景的 Blender 美术原稿
+
 
 雨刚落下来，17 号值班室的灯还亮着。沿着湿木栈桥往前走，右手是一艘靠岸的渔船，正前方能看到航道尽头的灯塔。
 
@@ -49,3 +52,5 @@ blender -b checks/RainHarbor.blend --python-exit-code 1 -P scripts/proof.py -- r
 ## 素材来源
 
 [Wood Planks](https://polyhaven.com/a/wood_planks) 提供木板颜色、法线和粗糙度贴图。[Qwantani Dusk 2](https://polyhaven.com/a/qwantani_dusk_2_puresky) 提供天空环境光。两套素材均来自 Poly Haven，按 [CC0](https://polyhaven.com/license) 提供。
+
+首页原画使用内置图像生成工具制作，实时动画由 Godot 渲染。[原画与提示词](docs/home-art.md)

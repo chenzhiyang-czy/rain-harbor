@@ -25,12 +25,13 @@ var _creak_timer: Timer
 var _random := RandomNumberGenerator.new()
 
 
-func start() -> void:
+func start(mountain := false) -> void:
 	if _started:
 		return
 	_started = true
 	_random.randomize()
-	for stream: AudioStreamOggVorbis in [RAIN, TIDE]:
+	var ambience: Array = [preload("res://home/wind.ogg")] if mountain else [RAIN, TIDE]
+	for stream: AudioStreamOggVorbis in ambience:
 		var player := _player(stream, true)
 		_beds.append(player)
 		player.volume_db = -50.0
