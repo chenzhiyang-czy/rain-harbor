@@ -3,6 +3,7 @@ config_version=5
 
 [application]
 config/name="Scene Preview"
+config/icon="res://ui/app_icon.svg"
 config/description="可交互场景预览"
 run/main_scene="res://scenes/rain_harbor/harbor.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")

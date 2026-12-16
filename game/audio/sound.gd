@@ -17,6 +17,7 @@ const CHIME = preload("res://audio/chime.ogg")
 const BELL = preload("res://audio/harbor_bell.ogg")
 
 var _muted := false
+var _volume := 100
 var _started := false
 var _beds: Array[AudioStreamPlayer] = []
 var _last_step := -1
@@ -34,7 +35,7 @@ func start() -> void:
 		_beds.append(player)
 		player.volume_db = -50.0
 		player.play()
-		player.stream_paused = _muted
+		player.stream_paused = _muted or _volume == 0
 		create_tween().tween_property(player, "volume_db", -1.5, 1.25).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	_creak_timer = Timer.new()
 	_creak_timer.one_shot = true
@@ -45,9 +46,23 @@ func start() -> void:
 
 func set_muted(muted: bool) -> void:
 	_muted = muted
+	_apply_mix()
+
+
+func set_volume(percent: int) -> void:
+	_volume = clampi(percent, 0, 100)
+	_apply_mix()
+
+
+func _apply_mix() -> void:
+	var silent := _muted or _volume == 0
+	# Bus 0 is Godot's own master mix, independent of the OS output level.
+	AudioServer.set_bus_mute(0, silent)
+	if _volume > 0:
+		AudioServer.set_bus_volume_db(0, linear_to_db(_volume / 100.0))
 	for player in _beds:
-		player.stream_paused = muted
-	if muted:
+		player.stream_paused = silent
+	if silent:
 		for child in get_children():
 			if child is AudioStreamPlayer and not _beds.has(child):
 				child.stop()
@@ -90,7 +105,7 @@ func _player(sound: AudioStreamOggVorbis, looping: bool) -> AudioStreamPlayer:
 
 
 func _cue(sound: AudioStreamOggVorbis, volume: float, pitch: float) -> void:
-	if _muted:
+	if _muted or _volume == 0:
 		return
 	var player := _player(sound, false)
 	player.volume_db = volume

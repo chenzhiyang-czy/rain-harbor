@@ -4,7 +4,11 @@
 
 ## 试玩雨港
 
-用 Godot 4.8 打开 [game/project.godot](game/project.godot)，按 F5。单击进入场景，按空格切换侧视，拖动吊灯或按 Q / E 调整投影。暗面边缘变为青绿色时，按空格回到第一人称，沿影子走到中间平台。站稳后反向移灯，搭出下一段。
+用 Godot 4.8 打开 [game/project.godot](game/project.godot)，按 F5，选择「进入场景」。按 Esc 暂停，在「玩法与操作」中查看投影图解和按键。游戏界面只在抵达平台、落水和过关时短暂显示反馈。
+
+![17 号栈桥开场菜单，背景由 Blender 单独渲染](renders/Opening.png)
+
+[暂停菜单](renders/Pause.png) · [玩法与操作](renders/Guide.png) · [偏好设置](renders/Preferences.png)
 
 ![侧视图中吊灯、遮挡物与可通行投影的关系](renders/Projection.png)
 

@@ -19,6 +19,8 @@ var flashlight_on: bool = false
 
 var _beam: SpotLight3D
 var _pitch: float = 0.0
+var _look_scale := 1.0
+var _bob_enabled := true
 var _stride_phase: float = 0.0
 var _sway: float = 0.0
 var _fall_reported: bool = false
@@ -85,6 +87,17 @@ func set_active(value: bool) -> void:
 		_clear_sway()
 
 
+func apply_preferences(sensitivity_percent: int, enable_bob: bool) -> void:
+	_look_scale = clampi(sensitivity_percent, 25, 200) / 100.0
+	_bob_enabled = enable_bob
+	if not _bob_enabled:
+		# Leave stride phase intact so the next footfall still lands on time.
+		_sway = 0.0
+		if camera != null:
+			camera.position = Vector3(0.0, EYE_HEIGHT, 0.0)
+			camera.rotation.z = 0.0
+
+
 func set_flashlight(on: bool) -> void:
 	if flashlight_on == on:
 		return
@@ -106,6 +119,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _look(change: Vector2) -> void:
+	change *= _look_scale
 	rotation.y = wrapf(rotation.y + change.x, -PI, PI)
 	_pitch = clampf(_pitch + change.y, -PITCH_LIMIT, PITCH_LIMIT)
 	camera.rotation.x = _pitch
@@ -171,7 +185,7 @@ func _track_steps(delta: float) -> void:
 	var distance := Vector2(travel.x, travel.z).length() if is_on_floor() else 0.0
 	var speed := distance / maxf(delta, 0.00001)
 	var amplitude := clampf(speed / WALK_SPEED, 0.0, 1.35)
-	_sway = lerpf(_sway, amplitude, 1.0 - exp(-12.0 * delta))
+	_sway = lerpf(_sway, amplitude, 1.0 - exp(-12.0 * delta)) if _bob_enabled else 0.0
 	var landed := false
 	if speed > 0.1:
 		var stride := lerpf(0.78, 1.05, smoothstep(WALK_SPEED, RUN_SPEED, speed))

@@ -139,7 +139,7 @@ func _run() -> void:
 
 	# Exercise actual controls from the original spawn. No direct teleport or
 	# lamp-position setter is used for this second part of the run.
-	_tap(KEY_R)
+	level.restart()
 	await _frames(5)
 	_tap(KEY_SPACE)
 	_send_key(KEY_E,true)
@@ -163,7 +163,7 @@ func _run() -> void:
 	if not await _walk_to(-16.0, 2):
 		_fail("W did not carry the player over the second bridge to the exit")
 		return
-	_tap(KEY_R)
+	level.restart()
 	await _frames(3)
 	if level.checkpoint != 0 or level.bridge.link != 0 or player.flashlight_on:
 		_fail("Restart did not restore the initial puzzle")

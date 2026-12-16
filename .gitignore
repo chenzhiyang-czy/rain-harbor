@@ -21,3 +21,7 @@ __pycache__/
 /build/
 !/renders/Playtest.png
 !/renders/Projection.png
+!/renders/Opening.png
+!/renders/Pause.png
+!/renders/Guide.png
+!/renders/Preferences.png
