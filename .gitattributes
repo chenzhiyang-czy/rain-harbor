@@ -4,3 +4,8 @@
 *.hdr binary
 *.jpg binary
 *.png binary
+
+*.glb binary
+*.ogg binary
+*.gd text eol=lf
+*.gdshader text eol=lf
