@@ -1,5 +1,6 @@
 extends "res://ui/play_hud.gd"
 ## Root menu. A level only exists while it is previewed or being played.
+const Level := preload("res://scenes/rain_harbor/harbor.tscn")
 const Lake := preload("res://home/lake.gdshader")
 const Still := preload("res://home/moonlit_lake.png")
 const Flock := preload("res://home/flight.gd")
@@ -78,7 +79,7 @@ func _ready() -> void:
 	add_child(_music)
 	_mix()
 	_music.volume_db = -55.0
-	if not instant:
+	if not instant and DisplayServer.get_name() != "headless":
 		_music.play()
 		_volume(-4.0,1.5)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -380,7 +381,7 @@ func _discard_level() -> void:
 
 func _prepare_map() -> void:
 	var map_id: String = MAPS[selected].id
-	level = load("res://scenes/rain_harbor/harbor.tscn").instantiate()
+	level = Level.instantiate()
 	level.hosted = true
 	level.map_id = map_id
 	level.progress = progress

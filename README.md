@@ -4,6 +4,10 @@
 
 ![游戏首页](renders/Home.png)
 
+## Windows 试玩
+
+Intel 或 AMD 电脑选择 x64，骁龙等 Windows on ARM 设备选择 ARM64。完整解压后双击 `BorrowedShadows.exe`，保留旁边的 `BorrowedShadows.pck`。无需安装 Godot 或 Blender。当前包未签名。[Windows 构建说明](game/README.md#windows)
+
 ## 从首页进入关卡
 
 用 Godot 4.8 打开 [game/project.godot](game/project.godot)，按 F5。点击「选择关卡」，在左下角切换地图。看到想玩的场景后，点击右下角「进入游戏」。

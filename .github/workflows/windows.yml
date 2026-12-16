@@ -1,0 +1,29 @@
+name: Windows desktop
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/windows.yml'
+      - 'game/export_presets.cfg'
+      - 'scripts/windows_build.ps1'
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify Godot, run tests and start the exported game
+        shell: pwsh
+        run: ./scripts/windows_build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BorrowedShadows-Windows-x64
+          path: build/windows/x64/
+          if-no-files-found: error
+          retention-days: 7

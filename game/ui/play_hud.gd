@@ -49,6 +49,9 @@ func _ready() -> void:
 	layer = 4
 	_body.font_names = PackedStringArray(["PingFang SC","Noto Sans CJK SC","Microsoft YaHei","Heiti SC","Arial Unicode MS"])
 	_body.font_weight = 500
+	_body.fallbacks = [preload("res://fonts/ui-sans.otf")]
+	_serif.fallbacks = [preload("res://fonts/ui-serif.otf")]
+	_numbers.fallbacks = [preload("res://fonts/ui-serif.otf")]
 	_serif.font_names = PackedStringArray(["Songti SC","STSong","Noto Serif CJK SC","SimSun","PingFang SC"])
 	_serif.font_weight = 400
 	_numbers.font_names = PackedStringArray(["Baskerville","Georgia","Noto Serif"])

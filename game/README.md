@@ -58,6 +58,27 @@ mkdir -p build
 godot --headless --path game --export-release macOS "$PWD/build/借影.app"
 ```
 
+## Windows
+
+在 Windows x64 的项目根目录使用 PowerShell 7 运行 `./scripts/windows_build.ps1`。脚本会核对 Godot 4.8 官方文件哈希，运行六项测试并导出 x64 试玩程序。Windows 进度与偏好保存在 `%APPDATA%\BorrowedShadows`。可在游戏目录使用以下兼容模式启动。
+
+```powershell
+.\BorrowedShadows.exe --rendering-method gl_compatibility --rendering-driver opengl3
+```
+
+交叉导出时，将官方 4.8 稳定版模板包中的 windows_debug 和 windows_release 对应 x86_64、arm64 的四个 EXE 保持原名放到 `checks/windows/templates/`。将 Godot 4.8 的 LICENSE.txt 和 COPYRIGHT.txt 置于 `checks/windows/`，分别命名为 Godot-LICENSE.txt 和 Godot-COPYRIGHT.txt。按需执行以下命令。
+
+```sh
+mkdir -p build/windows/x64 build/windows/ARM64
+godot --headless --path game --import
+for arch in x64 ARM64; do
+  godot --headless --path game --export-release "Windows $arch" "$PWD/build/windows/$arch/BorrowedShadows.exe"
+  python3 scripts/package_windows.py "$arch"
+done
+```
+
+新增中文界面文字时安装 fonttools 后运行 `python3 scripts/subset_ui_fonts.py`，重新导入字体。字体来源和许可随包提供。
+
 ## 制作说明
 
 - [独立首页](home/main.gd) 使用[月夜湖面原画](home/moonlit_lake.png)。Godot 负责薄雾、飞鸟、提灯亮度、水面反光和镜头切换。两个关卡的预览与正式游玩共用同一份三维场景。
