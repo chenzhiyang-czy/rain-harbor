@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, world_vertex_coords, blend_add, fog_disabled;
 
-uniform float rain_strength = 0.34;
+uniform float rain_strength = 0.48;
 varying float opacity;
 varying vec3 tint;
 

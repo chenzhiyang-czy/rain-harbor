@@ -53,7 +53,7 @@ void fragment() {
 	vec2 a = texture(ripples, p*vec2(0.045,0.111) + TIME*vec2(0.006,-0.029)).rg - 0.5;
 	vec2 b = texture(ripples, p.yx*vec2(0.172,-0.085) + TIME*vec2(0.031,0.005)).gr - 0.5;
 	vec2 c = texture(ripples, p*vec2(0.371,0.533) + TIME*vec2(-0.058,0.034)).rg - 0.5;
-	vec2 slope = gradient + a*vec2(0.43,0.82) + b*vec2(0.34,-0.56) + c*0.126;
+	vec2 slope = gradient + a*vec2(0.47,0.92) + b*vec2(0.34,-0.56) + c*0.126;
 	vec3 n = normalize(vec3(-slope.x,1.0,-slope.y));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n,0.0)).xyz);
 	float rough = smoothstep(8.0,90.0,d);
@@ -73,8 +73,8 @@ void fragment() {
 		+ 0.44*glimmer(vec3(-2.17,2.24,-1.40),eye,n,0.044);
 	float horizon = glimmer(vec3(1.55,13.38,-86.0),eye,n,0.028);
 	float sidelight = glimmer(vec3(3.25,2.33,-6.27),eye,n,0.028);
-	vec3 lights = vec3(1.0,0.442,0.139)*(0.31*boat+0.19*pier)
-		+ vec3(1.0,0.688,0.359)*0.66*horizon
+	vec3 lights = vec3(1.0,0.442,0.139)*(0.46*boat+0.30*pier)
+		+ vec3(1.0,0.688,0.359)*0.85*horizon
 		+ vec3(0.16,0.004,0.001)*sidelight;
 	float crest = smoothstep(-0.22,0.28, dot(n.xz,eye.xz));
 	EMISSION = (0.27 + 0.73*open_water) * (lights*trail_energy +
